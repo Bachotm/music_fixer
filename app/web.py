@@ -15,7 +15,8 @@ for _n, _lvl in (("asyncio", logging.CRITICAL), ("aiohttp_retry", logging.ERROR)
                  ("shazamio_core", logging.WARNING), ("symphonia_bundle_mp3", logging.ERROR),
                  ("symphonia_bundle_mp3.layer3", logging.ERROR),
                  ("symphonia_bundle_mp3.layer3.requantize", logging.ERROR),
-                 ("symphonia_bundle_mp3.demuxer", logging.ERROR)):
+                 ("symphonia_bundle_mp3.demuxer", logging.ERROR), ("symphonia_metadata", logging.ERROR),
+                 ("symphonia_metadata.id3v2.frames", logging.ERROR), ("symphonia_core", logging.ERROR)):
     logging.getLogger(_n).setLevel(_lvl)
 os.makedirs(config.DATA_DIR, exist_ok=True)
 db.conn()

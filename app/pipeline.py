@@ -876,10 +876,14 @@ def recheck_waiting(limit=200):
 def refresh_artist_names():
     """Еднократно при старт: разпознатите от MB с латинско име на изпълнителя -> кирилица,
     ако официалното име в MB е на кирилица (използва кеша на изданията)."""
+    flag = os.path.join(config.DATA_DIR, "artist_names_v1.done")
+    if os.path.exists(flag):
+        return
     rows = db.q("SELECT * FROM files WHERE status IN ('identified','applied') AND mb_release_id IS NOT NULL "
                 "AND mb_recording_id IS NOT NULL")
     rows = [r for r in rows if translit.is_latin(r["artist"]) or translit.is_latin(r["album_artist"])]
     if not rows:
+        open(flag, "w").close()
         return
     log.info("проверка на имената на изпълнителите: %d песни", len(rows))
     changed = 0
@@ -903,6 +907,7 @@ def refresh_artist_names():
         if r["status"] == "applied":
             apply(r["path"])
     progress["recheck"] = None
+    open(flag, "w").close()
     log.info("кирилица за изпълнителите: поправени %d", changed)
 
 

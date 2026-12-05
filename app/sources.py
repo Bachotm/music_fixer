@@ -254,12 +254,14 @@ def mb(path, **params):
         raise MBUnavailable()
     params["fmt"] = "json"
     url = f"{MB}/{path}"
-    for attempt in range(3):
+    # MB често връща 503 за момент при натоварване - търпим ~1 мин, преди да паузираме всичко
+    waits = (5, 10, 20, 30, 0)
+    for attempt, w in enumerate(waits):
         _mb_rl.wait()
         try:
             r = S.get(url, params=params, timeout=15)
             if r.status_code in (429, 502, 503, 504):
-                time.sleep(5 * (attempt + 1))
+                time.sleep(w)
                 continue
             mb_state["fails"] = 0
             if r.status_code in (400, 404):
@@ -268,7 +270,7 @@ def mb(path, **params):
             return r.json()
         except requests.RequestException as e:
             log.warning("MB %s: %s", path, str(e)[:120])
-            time.sleep(3 * (attempt + 1))
+            time.sleep(w)
     # три неуспешни опита -> пауза за всичко, което ползва MB. Проверката (mb_probe) на всеки
     # 2 мин я маха веднага щом MB отговори. Няколко нишки, гръмнали едновременно = една пауза.
     with _mb_lock:

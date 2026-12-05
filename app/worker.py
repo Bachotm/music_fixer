@@ -134,7 +134,8 @@ def _scheduler():
     while True:
         try:
             now = time.time()
-            if sources.mb_state["down_until"] > now and now - last_probe > 120:
+            since = sources.mb_state.get("since") or now
+            if sources.mb_state["down_until"] > now and now - since > 60 and now - last_probe > 120:
                 last_probe = now
                 if sources.mb_probe():
                     wake()
