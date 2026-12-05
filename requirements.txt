@@ -1,0 +1,6 @@
+fastapi==0.115.*
+uvicorn[standard]==0.32.*
+python-multipart>=0.0.9
+requests>=2.32
+mutagen>=1.47
+shazamio>=0.7

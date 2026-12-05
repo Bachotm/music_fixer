@@ -1,0 +1,22 @@
+# По желание: зад Traefik с парола. Пусни го заедно с основния файл:
+#   docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d
+# В Portainer (Repository): добави този файл в „Additional paths“.
+# Нужни променливи: TRAEFIK_HOST, TRAEFIK_NETWORK, TRAEFIK_ENTRYPOINT, TRAEFIK_CERTRESOLVER,
+# BASIC_AUTH (htpasswd ред; в Portainer пиши $ като $$).
+# Сложи и BIND_ADDR=127.0.0.1, за да не е отворен портът към мрежата без парола.
+services:
+  music-fixer:
+    networks: [proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.musicfixer.rule=Host(`${TRAEFIK_HOST:?задай TRAEFIK_HOST}`)
+      - traefik.http.routers.musicfixer.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.musicfixer.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.services.musicfixer.loadbalancer.server.port=8095
+      - traefik.http.routers.musicfixer.middlewares=musicfixer-auth
+      - "traefik.http.middlewares.musicfixer-auth.basicauth.users=${BASIC_AUTH:?задай BASIC_AUTH}"
+
+networks:
+  proxy:
+    name: ${TRAEFIK_NETWORK:-proxy}
+    external: true
